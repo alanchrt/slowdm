@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { readConfigFile, saveConfigAndStartSync } from '../modules/device-policy';
+import { readConfigFile, readSchedules, saveConfigAndStartSync, saveSchedules } from '../modules/device-policy';
 
 export type PolicyConfig = {
+  safeBootDisabled?: boolean;
   backupDisabled?: boolean;
   debuggingAllowed?: boolean;
   unknownSourcesAllowed?: boolean;
@@ -86,14 +87,15 @@ export async function fetchSchedules(config: AppConfig): Promise<ScheduleRespons
 
   const data: ScheduleResponse = await res.json();
 
-  await AsyncStorage.setItem(STORAGE_KEY_SCHEDULES, JSON.stringify(data));
+  // Share the latest response with native sync and alarms. AsyncStorage is the legacy fallback.
+  saveSchedules(JSON.stringify(data));
   await AsyncStorage.setItem(STORAGE_KEY_LAST_SYNC, new Date().toISOString());
 
   return data;
 }
 
 export async function getStoredSchedules(): Promise<ScheduleResponse | null> {
-  const stored = await AsyncStorage.getItem(STORAGE_KEY_SCHEDULES);
+  const stored = readSchedules() ?? await AsyncStorage.getItem(STORAGE_KEY_SCHEDULES);
   return stored ? JSON.parse(stored) : null;
 }
 

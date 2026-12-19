@@ -87,7 +87,7 @@ class SyncReceiver : BroadcastReceiver() {
             prefs.edit().putString("schedules", response).apply()
 
             // Evaluate which policy should be active
-            val policyConfig = evaluateActivePolicy(data)
+            val policyConfig = ScheduleEvaluator.activePolicy(data)
             if (policyConfig != null) {
                 PolicyApplier.apply(context, policyConfig.toString())
                 Log.i(TAG, "Policy applied from background sync")
@@ -96,12 +96,13 @@ class SyncReceiver : BroadcastReceiver() {
             conn.disconnect()
         }
     }
+}
 
-    private fun evaluateActivePolicy(data: JSONObject): JSONObject? {
+internal object ScheduleEvaluator {
+    fun activePolicy(data: JSONObject, now: Long = System.currentTimeMillis()): JSONObject? {
         // Check active schedules
         val schedules = data.optJSONArray("schedules") ?: return getOverrideOrDefault(data)
 
-        val now = System.currentTimeMillis()
         val calendar = java.util.Calendar.getInstance()
         var bestPolicy: JSONObject? = null
         var bestPriority = Int.MIN_VALUE
@@ -128,7 +129,7 @@ class SyncReceiver : BroadcastReceiver() {
             val inRange = if (startMin <= endMin) {
                 currentMinutes in startMin until endMin
             } else {
-                currentMinutes >= startMin || currentMinutes < endMin
+                currentMinutes >= startMin
             }
 
             val overnightCarryover = startMin > endMin &&

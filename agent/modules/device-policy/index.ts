@@ -14,6 +14,14 @@ export function getInstalledPackages(): string[] {
   return DevicePolicyModule.getInstalledPackages();
 }
 
+export function saveSchedules(response: string): void {
+  DevicePolicyModule.saveSchedules(response);
+}
+
+export function readSchedules(): string | null {
+  return DevicePolicyModule.readSchedules();
+}
+
 export function scheduleAlarm(triggerAtMillis: number, policyJson: string): void {
   DevicePolicyModule.scheduleAlarm(triggerAtMillis, policyJson);
 }

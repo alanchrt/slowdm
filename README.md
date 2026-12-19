@@ -101,6 +101,21 @@ GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account",...}
 - **App blocklist** -- specified apps are blocked
 - **Allowed SSIDs** -- restrict which WiFi networks can be used
 
+### Disable safe mode
+
+Deploy the web/backend update and update the Android agent on each device. The
+agent must be enrolled as **device owner**. Installing it alone is insufficient.
+Older agents may ignore the checkbox. The web UI shows the requested policy,
+so verify enforcement on the device.
+
+After rollout, change **Disable safe mode** and sync. Android enforces
+[`DISALLOW_SAFE_BOOT`](https://developer.android.com/reference/android/os/UserManager#DISALLOW_SAFE_BOOT)
+before safe-mode entry and retains it across normal reboots. Syncing an
+unchecked policy or applying a legacy policy without this setting removes
+SlowDM's restriction. No further agent update is needed for policy changes.
+This setting covers standard Android safe-mode entry only. It does not block
+recovery mode, factory resets, or every manufacturer-specific recovery path.
+
 ## Architecture
 
 ```

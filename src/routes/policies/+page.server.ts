@@ -23,6 +23,7 @@ export const actions: Actions = {
 		if (!name || !displayName) return fail(400, { error: 'Name and display name are required' });
 
 		const config: PolicyConfig = {
+			safeBootDisabled: formData.get('safe_boot_disabled') === 'on',
 			backupDisabled: formData.get('backup_disabled') === 'on',
 			debuggingAllowed: formData.get('debugging_allowed') === 'on',
 			unknownSourcesAllowed: formData.get('unknown_sources_allowed') === 'on',
@@ -66,6 +67,7 @@ export const actions: Actions = {
 		const displayName = formData.get('display_name') as string;
 
 		const config: PolicyConfig = {
+			safeBootDisabled: formData.get('safe_boot_disabled') === 'on',
 			backupDisabled: formData.get('backup_disabled') === 'on',
 			debuggingAllowed: formData.get('debugging_allowed') === 'on',
 			unknownSourcesAllowed: formData.get('unknown_sources_allowed') === 'on',

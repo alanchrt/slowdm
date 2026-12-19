@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.UserManager
 import android.util.Log
+import org.json.JSONObject
 
 class AlarmReceiver : BroadcastReceiver() {
     companion object {
@@ -29,10 +30,12 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        val policyJson = intent.getStringExtra(DevicePolicyModule.EXTRA_POLICY_JSON) ?: return
-        Log.i(TAG, "Alarm fired, applying policy: $policyJson")
-
+        val scheduled = intent.getStringExtra(DevicePolicyModule.EXTRA_POLICY_JSON) ?: return
         try {
+            // Background sync may have edited or removed this schedule since the alarm was set.
+            val schedules = context.getSharedPreferences("slowdm", Context.MODE_PRIVATE)
+                .getString("schedules", null)
+            val policyJson = schedules?.let { ScheduleEvaluator.activePolicy(JSONObject(it))?.toString() } ?: scheduled
             PolicyApplier.apply(context, policyJson)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to apply policy from alarm: ${e.message}", e)
