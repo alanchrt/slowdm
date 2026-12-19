@@ -17,6 +17,18 @@
 	<title>Policies - SlowDM</title>
 </svelte:head>
 
+{#snippet safeBootSetting(id: string, checked: boolean)}
+	<div>
+		<label class="flex items-center gap-2 text-sm">
+			<input type="checkbox" name="safe_boot_disabled" {checked} aria-describedby={id} class="rounded" />
+			Disable safe mode
+		</label>
+		<p {id} class="mt-1 text-xs text-muted-foreground">
+			Prevents booting into safe mode on devices managed by an updated device-owner agent.
+		</p>
+	</div>
+{/snippet}
+
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
 		<h1 class="text-2xl font-bold">Policies</h1>
@@ -75,6 +87,7 @@
 						Disable Browser DoH
 					</label>
 				</div>
+				{@render safeBootSetting('create-safe-boot-help', false)}
 
 				<div>
 					<label for="app_mode" class="mb-1 block text-sm font-medium">App Mode</label>
@@ -163,6 +176,9 @@
 				{#if policy.config.unknownSourcesAllowed}
 					<span class="rounded bg-green-100 px-2 py-1 text-green-700">Unknown Sources</span>
 				{/if}
+				{#if policy.config.safeBootDisabled}
+					<span class="rounded bg-red-100 px-2 py-1 text-red-700">Disable safe mode</span>
+				{/if}
 				{#if policy.config.backupDisabled}
 					<span class="rounded bg-red-100 px-2 py-1 text-red-700">Backup Disabled</span>
 				{/if}
@@ -222,6 +238,7 @@
 							Disable Browser DoH
 						</label>
 					</div>
+					{@render safeBootSetting(`safe-boot-help-${policy.id}`, policy.config.safeBootDisabled ?? false)}
 					<div>
 						<label class="mb-1 block text-sm font-medium">App Mode</label>
 						<select name="app_mode" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" bind:value={editAppModes[policy.id]}>

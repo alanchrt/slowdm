@@ -50,9 +50,10 @@ export async function performSync(): Promise<SyncResult> {
     console.log(`SlowDM: evaluated policy="${active.policyName}" schedules=${data.schedules.length}`);
 
     // Apply the policy via native module
-    if (isDeviceOwner()) {
-      applyPolicy(JSON.stringify(active.config));
+    if (!isDeviceOwner()) {
+      return { success: false, error: 'Cannot apply policy without device-owner enrollment' };
     }
+    applyPolicy(JSON.stringify(active.config));
 
     await setActivePolicy(active.policyName);
 

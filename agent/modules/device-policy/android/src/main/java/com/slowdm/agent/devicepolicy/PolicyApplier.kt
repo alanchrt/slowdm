@@ -9,7 +9,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.UserManager
 import android.util.Log
-import org.json.JSONObject
 
 object PolicyApplier {
     private const val TAG = "SlowDMApplier"
@@ -21,18 +20,7 @@ object PolicyApplier {
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = ComponentName(context, DeviceAdminReceiver::class.java)
 
-        if (!dpm.isDeviceOwnerApp(context.packageName)) {
-            Log.w(TAG, "Not device owner, skipping")
-            return
-        }
-
-        val config = JSONObject(configJson)
-
-        // Save as last applied for boot recovery
-        context.getSharedPreferences("slowdm", Context.MODE_PRIVATE)
-            .edit()
-            .putString("last_policy_json", configJson)
-            .apply()
+        val config = OwnedPolicy.begin(context, dpm, admin, configJson)
 
         // User restrictions
         setRestriction(dpm, admin, UserManager.DISALLOW_CONFIG_TETHERING, config.optBoolean("tetheringDisabled", false))

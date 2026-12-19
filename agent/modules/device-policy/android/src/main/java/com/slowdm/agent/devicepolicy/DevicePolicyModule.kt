@@ -13,7 +13,6 @@ import android.os.UserManager
 import android.util.Log
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import org.json.JSONObject
 
 class DevicePolicyModule : Module() {
     companion object {
@@ -94,6 +93,15 @@ class DevicePolicyModule : Module() {
             if (config != null && config.isNotEmpty()) config else null
         }
 
+        Function("saveSchedules") { response: String ->
+            context.getSharedPreferences("slowdm", Context.MODE_PRIVATE)
+                .edit().putString("schedules", response).apply()
+        }
+
+        Function("readSchedules") {
+            context.getSharedPreferences("slowdm", Context.MODE_PRIVATE).getString("schedules", null)
+        }
+
         Function("saveConfigAndStartSync") { configJson: String ->
             // Save config for native background sync
             context.getSharedPreferences("slowdm", Context.MODE_PRIVATE)
@@ -106,13 +114,7 @@ class DevicePolicyModule : Module() {
     }
 
     private fun applyPolicyInternal(configJson: String) {
-        if (!dpm.isDeviceOwnerApp(context.packageName)) {
-            Log.w(TAG, "Not device owner, skipping policy application")
-            return
-        }
-
-        val config = JSONObject(configJson)
-        Log.i(TAG, "Applying policy: $configJson")
+        val config = OwnedPolicy.begin(context, dpm, adminComponent, configJson)
 
         // User restrictions
         applyUserRestriction(UserManager.DISALLOW_CONFIG_TETHERING, config.optBoolean("tetheringDisabled", false))

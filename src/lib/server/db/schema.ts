@@ -55,6 +55,7 @@ export const settings = sqliteTable('settings', {
 });
 
 export type PolicyConfig = {
+	safeBootDisabled?: boolean;
 	backupDisabled?: boolean;
 	debuggingAllowed?: boolean;
 	unknownSourcesAllowed?: boolean;
